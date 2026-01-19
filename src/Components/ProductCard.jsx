@@ -1,65 +1,82 @@
-import { Link } from "react-router";
-import { useCart } from "../context/CartContext";
+import { Link } from "react-router-dom"; // ✅ fix: react-router-dom instead of react-router
 import { useState, useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { add, remove } from "../store/cartSlice";
 
 export function ProductCard({ product }) {
-  const { addToCart, cartList, removeFromCart } = useCart();
+  const dispatch = useDispatch();
+  const cartList = useSelector((state) => state.cartState.cartList);
   const [isItemInList, setItemInList] = useState(false);
+
   useEffect(() => {
     const isProductInCart = cartList.find(
       (cartItem) => cartItem["EAN number"] === product["EAN number"]
     );
-    if (isProductInCart) {
-      setItemInList(true);
-    } else {
-      setItemInList(false);
-    }
-  }, [cartList]);
-  function handleAddProduct() {
-    addToCart(product);
-  }
+    setItemInList(!!isProductInCart);
+  }, [cartList, product]);
+
   return (
     <div
       key={product["EAN number"]}
-      className="flex flex-col justify-end max-w-96 mx-5 my-7 p-2 border rounded-xl border-gray-100 shadow-2xl "
+      className="
+        flex flex-col 
+        max-w-sm mx-5 my-7 p-5 
+        border border-gray-200 
+        rounded-2xl 
+        shadow-lg 
+        hover:shadow-xl 
+        transition 
+        bg-white 
+        font-sans
+      "
     >
-      <div className="text-2xl font-bold p-1.5 my-1.5 text-center">
-        <h3>{product["Product Name"]}</h3>
-      </div>
-      <div className=" p-3 flex flex-row justify-center items-center">
+      {/* Product Name */}
+      <h3 className="font-heading text-xl font-semibold text-primary text-center mb-3">
+        <Link to={`/products/${product["EAN number"]}`}>
+          {product["Product Name"]}
+        </Link>
+      </h3>
+
+      {/* Image */}
+      <div className="flex justify-center mb-4">
         <img
-          className=" max-w-48 aspect-auto"
+          className="w-48 h-48 object-contain rounded-lg border border-gray-100"
           src={product["Product image front"]}
-          alt=""
+          alt={product["Product Name"]}
         />
       </div>
-      <div>
-        <p>
-          {`${product[
-            "Basic product description (add to and adapt for unique content and better rankings)"
-          ].slice(0, 150)}...`}
-          <Link className="text-amber-700" to="">
-            Read More
-          </Link>
-        </p>
-      </div>
-      <div className="flex justify-between items-center">
-        <p className="my-4 py-2 font-bold text-xl">
-          <span>{`£${product["RRP (£) inc VAT"].toFixed(2)}`}</span>
+
+      {/* Description */}
+      <p className="text-gray-700 mb-4">
+        {`${product[
+          "Basic product description (add to and adapt for unique content and better rankings)"
+        ].slice(0, 120)}... `}
+        <Link
+          className="text-primary font-medium hover:underline"
+          to={`/products/${product["EAN number"]}`}
+        >
+          Read More
+        </Link>
+      </p>
+
+      {/* Price & Button */}
+      <div className="flex justify-between items-center mt-auto">
+        <p className="text-lg font-bold text-gray-900">
+          £{product["RRP (£) inc VAT"].toFixed(2)}
         </p>
         {isItemInList ? (
           <button
             type="button"
-            className="bg-red-700  rounded-lg text-white py-2 px-2"
-            onClick={() => removeFromCart(product)}
+            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-semibold transition"
+            onClick={() => dispatch(remove(product))}
           >
             Remove
           </button>
         ) : (
           <button
             type="button"
-            className="bg-blue-600  rounded-lg text-white py-2 px-2"
-            onClick={handleAddProduct}
+            className="bg-primary hover:bg-teal-800 text-white px-4 py-2 rounded-md text-sm font-semibold transition"
+            onClick={() => dispatch(add(product))}
           >
             Add to Cart
           </button>
